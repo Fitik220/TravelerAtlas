@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { AuthProvider } from "@/components/AuthProvider";
+import { GlobalChrome } from "@/components/GlobalChrome";
 import { LanguageProvider } from "@/components/LanguageProvider";
-import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { RealFeelingLayer } from "@/components/RealFeelingLayer";
 import { ThemeProvider } from "@/components/ThemeProvider";
-import { ThemeToggle } from "@/components/ThemeToggle";
-import { DropdownNav } from "@/components/DropdownNav";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -19,8 +18,22 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Traveler Atlas",
-  description: "Interactive country information viewer with a 3D globe.",
+  title: "Traveler Atlas — Premium Travel Intelligence",
+  description: "AI-powered trip planning, tour pricing and country intelligence.",
+  openGraph: {
+    title: "Traveler Atlas — Premium Travel Intelligence",
+    description: "AI-powered trip planning, tour pricing and country intelligence.",
+    url: "https://traveler-atlas.vercel.app",
+    siteName: "Traveler Atlas",
+    images: [{ url: "https://traveler-atlas.vercel.app/og.png", width: 1200, height: 630 }],
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Traveler Atlas",
+    description: "Premium travel intelligence platform.",
+    images: ["https://traveler-atlas.vercel.app/og.png"],
+  },
 };
 
 export default function RootLayout({
@@ -33,15 +46,11 @@ export default function RootLayout({
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
         <ThemeProvider>
           <LanguageProvider>
-            <RealFeelingLayer />
-            <div className="fixed right-4 top-4 z-50 flex flex-col items-end gap-3">
-              <div className="flex items-center gap-3">
-                <DropdownNav />
-                <ThemeToggle />
-                <LanguageSwitcher />
-              </div>
-            </div>
-            {children}
+            <AuthProvider>
+              <RealFeelingLayer />
+              <GlobalChrome />
+              {children}
+            </AuthProvider>
           </LanguageProvider>
         </ThemeProvider>
       </body>

@@ -2,11 +2,14 @@
 
 import { motion } from "framer-motion";
 import { useMemo, useState } from "react";
-import { ArrowRight, HeartHandshake, MapPin, Sparkles, Star } from "lucide-react";
+import { ArrowRight, HeartHandshake, MapPin, Printer, Sparkles, Star, X } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useLanguage } from "@/components/LanguageProvider";
 import { countries } from "@/data/countries";
+import { hotels, type Hotel } from "@/data/hotels";
+import { flights, type FlightRoute } from "@/data/flights";
+import { countryActivities, type Activity } from "@/data/countryActivities";
 
 const mealPlans = [
   { id: "breakfast", label: "Breakfast only", daily: 22 },
@@ -16,18 +19,12 @@ const mealPlans = [
 ];
 
 const origins = [
+  { id: "tashkent", label: "Tashkent" },
   { id: "new-york", label: "New York" },
   { id: "london", label: "London" },
   { id: "dubai", label: "Dubai" },
   { id: "singapore", label: "Singapore" },
-];
-
-const originMultipliers: Record<string, number> = {
-  "new-york": 1.18,
-  london: 1,
-  dubai: 1.06,
-  singapore: 1.08,
-};
+] as const;
 
 const categoryOptions = [
   "All",
@@ -46,70 +43,64 @@ const categoryOptions = [
 ];
 
 const styleOptions = ["All", "Luxury", "Adventure", "Culture", "Beach", "Nature", "City", "Romance", "Family"];
+const tierOrder: Hotel["tier"][] = ["budget", "comfort", "luxury", "ultra"];
 
-const activityLibrary = [
-  { id: "beach-sunrise", title: "Private sunrise beach experience", category: "Beach", description: "Exclusive beach access with sunrise yoga and premium breakfast.", cost: 142, tags: ["beach", "luxury", "relaxation"] },
-  { id: "dune-safari", title: "Desert dune safari", category: "Adventure", description: "Guided 4x4 desert route with sunset photography and camp cuisine.", cost: 188, tags: ["adventure", "desert", "culture"] },
-  { id: "city-gastro", title: "Gourmet city food walk", category: "Food", description: "A curated tour through markets, hidden restaurants and tasting menus.", cost: 98, tags: ["food", "culture", "city"] },
-  { id: "iconic-museum", title: "Iconic museum immersion", category: "Museum", description: "Skip-the-line entry to a top museum with private commentary.", cost: 76, tags: ["museum", "culture", "history"] },
-  { id: "mountain-hike", title: "Summit viewpoint hike", category: "Mountain", description: "Moderate alpine trek with scenic lunch and signal-free nature time.", cost: 102, tags: ["mountain", "nature", "adventure"] },
-  { id: "wine-tasting", title: "Vineyard wine tasting", category: "Luxury", description: "Reserve a premium tasting at a boutique estate with local cheese pairings.", cost: 132, tags: ["luxury", "food", "culture"] },
-  { id: "temple-ritual", title: "Temple and ritual experience", category: "Culture", description: "A calm guided visit to iconic temples with local ceremony context.", cost: 88, tags: ["temple", "culture", "history"] },
-  { id: "glass-bottom-boat", title: "Glass-bottom boat snorkel tour", category: "Water", description: "Explore coral reefs and marine life with a protected boat route.", cost: 124, tags: ["diving", "beach", "nature"] },
-  { id: "night-market", title: "Night market street tour", category: "Food", description: "A buzzing evening walk through the city’s best food stalls.", cost: 58, tags: ["nightlife", "food", "city"] },
-  { id: "river-cruise", title: "Sunset river cruise", category: "Water", description: "Luxury cruise along the river with cocktails and city vistas.", cost: 118, tags: ["cruise", "city", "luxury"] },
-  { id: "cookery-class", title: "Local cooking class", category: "Food", description: "Hands-on kitchen session with a chef and market ingredient tour.", cost: 94, tags: ["culture", "food", "experience"] },
-  { id: "jungle-safari", title: "Guided wildlife safari", category: "Wildlife", description: "A national park safari with expert trackers and premium lodge transfer.", cost: 212, tags: ["wildlife", "adventure", "nature"] },
-  { id: "city-limo", title: "Luxury city limousine tour", category: "Luxury", description: "A smooth private city loop to premium landmarks and rooftop bars.", cost: 198, tags: ["city", "luxury", "nightlife"] },
-  { id: "historical-walk", title: "Historic quarter walking tour", category: "Historic", description: "A storytelling walk through the oldest districts and ancient squares.", cost: 68, tags: ["history", "culture", "city"] },
-  { id: "spa-retreat", title: "Wellness spa day", category: "Wellness", description: "A day of spa rituals, massages and thermal lounge access.", cost: 176, tags: ["wellness", "luxury", "relaxation"] },
-  { id: "kayak-adventure", title: "Coastal kayak and beach picnic", category: "Adventure", description: "Guided coastline paddle with a scenic picnic stop.", cost: 89, tags: ["water", "beach", "adventure"] },
-  { id: "ski-slope", title: "Mountain resort ski pass", category: "Mountain", description: "Access to groomed slopes and ski concierge pickup.", cost: 210, tags: ["skiing", "adventure", "luxury"] },
-  { id: "urban-art", title: "Urban art and rooftop tour", category: "Culture", description: "Street art, galleries and skyline rooftop moments.", cost: 81, tags: ["city", "culture", "art"] },
-  { id: "boat-festival", title: "Harbor boat festival experience", category: "Water", description: "A premium harbor route with local cuisine and festival vibes.", cost: 122, tags: ["cruise", "beach", "culture"] },
-  { id: "desert-camp", title: "Luxury desert camp evening", category: "Adventure", description: "A night under the stars with cultural dining and fire-side stories.", cost: 192, tags: ["desert", "nature", "luxury"] },
-  { id: "lighthouse-walk", title: "Coastal lighthouse discovery", category: "Beach", description: "A scenic coastal walk with iconic lighthouse viewpoints.", cost: 68, tags: ["beach", "nature", "photography"] },
-  { id: "island-hop", title: "Island hopping speed boat tour", category: "Water", description: "A fast boat route between postcard islands and secluded beaches.", cost: 152, tags: ["boat tours", "beach", "adventure"] },
-  { id: "food-market", title: "Market tasting crawl", category: "Food", description: "Local vendors, fresh dishes, and street-level food storytelling.", cost: 49, tags: ["food", "culture", "city"] },
-  { id: "city-jazz", title: "City jazz and cocktail night", category: "Nightlife", description: "Entry to an intimate jazz venue with drinks.", cost: 88, tags: ["nightlife", "city", "luxury"] },
-  { id: "temple-sunrise", title: "Sunrise temple visit", category: "Historic", description: "Early access to an ancient temple to avoid crowds.", cost: 76, tags: ["temple", "culture", "history"] },
-  { id: "volcano-trek", title: "Volcano crater hike", category: "Mountain", description: "A dramatic volcano hike with local guide and summit views.", cost: 115, tags: ["mountain", "adventure", "nature"] },
-  { id: "glacier-walk", title: "Glacier hiking and ice lounge", category: "Mountain", description: "A guided glacier trek with expert support and lodge warm-up.", cost: 225, tags: ["mountain", "luxury", "adventure"] },
-  { id: "night-safari", title: "Night safari spotlight tour", category: "Wildlife", description: "After-dark wildlife watching with specialist guides.", cost: 186, tags: ["wildlife", "adventure", "nature"] },
-  { id: "heritage-museum", title: "Heritage museum VIP access", category: "Museum", description: "Fast-track entry to a landmark museum with curated highlights.", cost: 94, tags: ["museum", "culture", "history"] },
-  { id: "boat-dinner", title: "Fine dining river cruise", category: "Water", description: "A gourmet river dinner cruise with city lights.", cost: 162, tags: ["cruise", "luxury", "romance"] },
-  { id: "wine-trail", title: "Boutique wine trail day", category: "Luxury", description: "A small-group wine estate tour with tastings and cellar access.", cost: 134, tags: ["luxury", "food", "culture"] },
-  { id: "cliff-jumping", title: "Coastal cliff adventure", category: "Adventure", description: "Action-packed seaside cliffs with safety-guided jumps.", cost: 108, tags: ["adventure", "water", "nature"] },
-  { id: "market-search", title: "Craft and design shopping route", category: "Culture", description: "An insider shopping route through design boutiques and markets.", cost: 58, tags: ["shopping", "culture", "city"] },
-  { id: "wild-beach", title: "Private wild beach day", category: "Beach", description: "A secluded beach experience with picnic service.", cost: 128, tags: ["beach", "luxury", "relaxation"] },
-  { id: "cafe-crawl", title: "Signature cafe and bakery tour", category: "Food", description: "A morning path of specialty coffee, pastries and local treats.", cost: 54, tags: ["food", "city", "culture"] },
-  { id: "historic-train", title: "Historic scenic train route", category: "Historic", description: "A rail journey through scenic countryside and heritage rail stations.", cost: 122, tags: ["history", "luxury", "nature"] },
-  { id: "diving-course", title: "Introductory dive experience", category: "Water", description: "A beginner dive session with certified instructors.", cost: 142, tags: ["diving", "adventure", "water"] },
-  { id: "river-villa", title: "Private river villa stay", category: "Luxury", description: "Premium riverfront villa evenings with sunset service.", cost: 250, tags: ["luxury", "relaxation", "nature"] },
-  { id: "cliff-dinner", title: "Cliffside dinner and stars", category: "Romance", description: "A premium dinner with coastal views and night sky ambiance.", cost: 178, tags: ["romance", "luxury", "nature"] },
-  { id: "heritage-bike", title: "Heritage cycling tour", category: "Culture", description: "Easy bike ride through historic neighborhoods and river paths.", cost: 64, tags: ["culture", "active", "city"] },
-  { id: "sunset-sup", title: "Sunset stand-up paddle", category: "Water", description: "Guided SUP at golden hour with calm water views.", cost: 88, tags: ["water", "beach", "relaxation"] },
-  { id: "forest-retreat", title: "Forest wellness retreat", category: "Wellness", description: "A forest spa experience with meditation and organic meals.", cost: 189, tags: ["wellness", "nature", "luxury"] },
-  { id: "vineyard-dinner", title: "Vineyard dining experience", category: "Luxury", description: "A farm-to-table dinner with private vineyard seating.", cost: 168, tags: ["food", "luxury", "romance"] },
-  { id: "city-sunset", title: "Skyline sunset lounge", category: "Nightlife", description: "A rooftop lounge evening with city views and signature cocktails.", cost: 96, tags: ["nightlife", "city", "luxury"] },
-];
+function averageRange(range: [number, number]) {
+  return Math.round((range[0] + range[1]) / 2);
+}
+
+function getCountryHotels(countrySlug: string) {
+  return hotels.filter((hotel) => hotel.countrySlug === countrySlug);
+}
+
+function getDefaultHotelId(countrySlug: string) {
+  const countryHotels = getCountryHotels(countrySlug);
+  return (
+    countryHotels.find((hotel) => hotel.tier === "comfort") ??
+    countryHotels[0] ??
+    null
+  )?.id ?? "";
+}
+
+function getFallbackHotel(countrySlug: string): Hotel {
+  const country = countries.find((item) => item.slug === countrySlug) ?? countries[0];
+  const hotel = country.hotels[0];
+  return {
+    id: `${country.slug}-fallback-hotel`,
+    countrySlug: country.slug,
+    name: `${country.name} local hotel estimate`,
+    stars: hotel?.stars === 5 || hotel?.stars === 4 || hotel?.stars === 3 ? hotel.stars : 4,
+    tier: "comfort",
+    nightlyUSD: hotel?.nightly ?? [120, 220],
+    highlights: ["Route estimate", "Local hotel database pending", "Editable proposal"],
+    zone: country.capital,
+  };
+}
+
+function getActivityById(activityId: string) {
+  return countryActivities.find((activity) => activity.id === activityId);
+}
 
 export function TourBuilder() {
   const searchParams = useSearchParams();
   const { text } = useLanguage();
+  const countryParam = searchParams.get("country");
   const initialCountry =
-    countries.find((item) => item.slug === searchParams.get("country")) ?? countries[0];
+    countries.find((item) => item.slug === countryParam) ??
+    countries.find((item) => item.slug === "japan") ??
+    countries[0];
   const [selectedSlug, setSelectedSlug] = useState(initialCountry.slug);
   const [destinationQuery, setDestinationQuery] = useState(initialCountry.name);
-  const [hotelStars, setHotelStars] = useState(4);
+  const [selectedHotelId, setSelectedHotelId] = useState(getDefaultHotelId(initialCountry.slug));
   const [days, setDays] = useState(9);
   const [people, setPeople] = useState(2);
-  const [origin, setOrigin] = useState(origins[1].id);
+  const [origin, setOrigin] = useState<(typeof origins)[number]["id"]>("tashkent");
   const [mealPlan, setMealPlan] = useState(mealPlans[3].id);
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [selectedStyle, setSelectedStyle] = useState("All");
   const [activitySearch, setActivitySearch] = useState("");
-  const [selectedActivities, setSelectedActivities] = useState<string[]>(["city-gastro", "boat-dinner"]);
+  const [selectedActivities, setSelectedActivities] = useState<string[]>([]);
+  const [costView, setCostView] = useState<"total" | "perPerson">("total");
 
   const destinationMatches = useMemo(() => {
     const query = destinationQuery.trim().toLowerCase();
@@ -128,21 +119,40 @@ export function TourBuilder() {
     [selectedSlug],
   );
 
+  const countryHotels = useMemo(() => getCountryHotels(selectedSlug), [selectedSlug]);
   const selectedHotel = useMemo(
-    () => country.hotels.find((hotel) => hotel.stars === hotelStars) ?? country.hotels[0],
-    [country.hotels, hotelStars],
+    () => countryHotels.find((hotel) => hotel.id === selectedHotelId) ?? countryHotels[0] ?? getFallbackHotel(selectedSlug),
+    [countryHotels, selectedHotelId, selectedSlug],
   );
+  const countryActivitiesForRoute = useMemo(
+    () => countryActivities.filter((activity) => activity.countrySlug === selectedSlug),
+    [selectedSlug],
+  );
+  const selectedFlight = useMemo(
+    () => flights.find((flight) => flight.originId === origin && flight.countrySlug === selectedSlug),
+    [origin, selectedSlug],
+  );
+  const fallbackFlightRange = useMemo((): [number, number] => {
+    const [min, max] = country.flightEstimateRange.replace(/[^0-9-]/g, "").split("-").map(Number);
+    return [min || 650, max || min || 950];
+  }, [country.flightEstimateRange]);
 
-  const flightBase = useMemo(() => {
-    const [min, max] = country.flightEstimateRange.replace(/[^0-9\-]/g, "").split("-").map(Number);
-    const average = Math.round((min + (max || min)) / 2);
-    return Math.round(average * originMultipliers[origin]);
-  }, [country.flightEstimateRange, origin]);
+  const selectCountry = (slug: string, name: string) => {
+    setSelectedSlug(slug);
+    setDestinationQuery(name);
+    setSelectedHotelId(getDefaultHotelId(slug));
+    setSelectedActivities([]);
+    setActivitySearch("");
+  };
+
+  const flightCost = useMemo(() => {
+    const average = averageRange(selectedFlight?.priceUSD ?? fallbackFlightRange);
+    return average * people;
+  }, [fallbackFlightRange, people, selectedFlight]);
 
   const hotelCost = useMemo(() => {
-    const average = Math.round((selectedHotel.nightly[0] + selectedHotel.nightly[1]) / 2);
     const rooms = Math.max(1, Math.ceil(people / 2));
-    return average * days * rooms;
+    return averageRange(selectedHotel.nightlyUSD) * days * rooms;
   }, [selectedHotel, days, people]);
 
   const mealCost = useMemo(() => {
@@ -152,23 +162,32 @@ export function TourBuilder() {
 
   const filteredActivities = useMemo(() => {
     const query = activitySearch.trim().toLowerCase();
-    return activityLibrary.filter((activity) => {
+    return countryActivitiesForRoute.filter((activity) => {
       const matchesCategory = selectedCategory === "All" || activity.category === selectedCategory;
       const matchesStyle = selectedStyle === "All" || activity.tags.some((tag) => tag.toLowerCase() === selectedStyle.toLowerCase());
       const matchesQuery = !query || activity.title.toLowerCase().includes(query) || activity.description.toLowerCase().includes(query);
       return matchesCategory && matchesStyle && matchesQuery;
     });
-  }, [activitySearch, selectedCategory, selectedStyle]);
+  }, [activitySearch, countryActivitiesForRoute, selectedCategory, selectedStyle]);
 
-  const activityCost = useMemo(
-    () => selectedActivities.reduce((sum, activityId) => {
-      const activity = activityLibrary.find((item) => item.id === activityId);
-      return sum + (activity?.cost ?? 0);
-    }, 0),
+  const selectedActivityItems = useMemo(
+    () => selectedActivities.map(getActivityById).filter((activity): activity is Activity => Boolean(activity)),
     [selectedActivities],
   );
 
-  const totalCost = useMemo(() => flightBase + hotelCost + mealCost + activityCost, [flightBase, hotelCost, mealCost, activityCost]);
+  const activityCost = useMemo(
+    () => selectedActivityItems.reduce((sum, activity) => sum + activity.costUSD * people, 0),
+    [people, selectedActivityItems],
+  );
+
+  const totalCost = useMemo(() => flightCost + hotelCost + mealCost + activityCost, [flightCost, hotelCost, mealCost, activityCost]);
+  const perPersonCost = Math.round(totalCost / Math.max(1, people));
+  const displayedCost = costView === "total" ? totalCost : perPersonCost;
+  const hotelNightlyAverage = averageRange(selectedHotel.nightlyUSD);
+  const flightRange = selectedFlight?.priceUSD ?? fallbackFlightRange;
+  const telegramMessage = encodeURIComponent(
+    `Hi, I want to book this Traveler Atlas tour: ${country.name}, ${days} days, ${people} people, ${selectedHotel.name}, total USD ${totalCost.toLocaleString()}.`,
+  );
 
   return (
     <main className="min-h-screen bg-[#FFFBF5] text-[#2D2D2D]">
@@ -206,10 +225,7 @@ export function TourBuilder() {
                       <button
                         key={option.slug}
                         type="button"
-                        onClick={() => {
-                          setSelectedSlug(option.slug);
-                          setDestinationQuery(option.name);
-                        }}
+                        onClick={() => selectCountry(option.slug, option.name)}
                         className="rounded-3xl border-2 border-[#DDD] bg-white px-4 py-3 text-left text-sm text-[#666] transition hover:border-[#FF6B6B] hover:bg-[#FF6B6B]/10"
                       >
                         <div className="font-semibold text-[#2D2D2D]">{option.name}</div>
@@ -263,29 +279,15 @@ export function TourBuilder() {
                       className="mt-2 w-full rounded-3xl border border-[#DDD] bg-white px-4 py-4 text-[#2D2D2D] outline-none transition focus:border-[#FF6B6B]/60"
                     />
                   </div>
-                  <div>
-                    <label className="text-sm uppercase tracking-[0.28em] text-[#999]">{text.tours.hotelRatingLabel}</label>
-                    <div className="mt-3 grid gap-2">
-                      {country.hotels.map((hotel) => (
-                        <button
-                          key={hotel.stars}
-                          type="button"
-                          onClick={() => setHotelStars(hotel.stars)}
-                          className={`rounded-3xl border px-4 py-4 text-left transition ${
-                            hotelStars === hotel.stars
-                              ? 'border-[#FF6B6B] bg-[#FF6B6B]/15 text-[#2D2D2D]'
-                              : 'border-[#DDD] bg-white text-[#666] hover:border-[#FF6B6B]/40'
-                          }`}
-                        >
-                          <div className="flex items-center justify-between gap-3">
-                            <span>{hotel.stars}-star — {hotel.label}</span>
-                            <span className="text-sm text-[#999]">USD {hotel.nightly[0]}–{hotel.nightly[1]}</span>
-                          </div>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
+                  <FlightPicker origin={origin} selectedFlight={selectedFlight} fallbackFlightRange={fallbackFlightRange} />
                 </div>
+
+                <HotelPicker
+                  countryHotels={countryHotels}
+                  selectedHotel={selectedHotel}
+                  selectedHotelId={selectedHotelId}
+                  setSelectedHotelId={setSelectedHotelId}
+                />
 
                 <div>
                   <label className="text-sm uppercase tracking-[0.28em] text-[#999]">{text.tours.mealPlanLabel}</label>
@@ -374,8 +376,9 @@ export function TourBuilder() {
                               <p className="mt-2 text-sm text-[#999]">{activity.description}</p>
                             </div>
                             <div className="space-y-1 text-right text-sm">
-                              <span className="font-semibold text-[#2D2D2D]">USD {activity.cost}</span>
-                              <span className="text-[#AAA]">{activity.category}</span>
+                              <span className="font-semibold text-[#2D2D2D]">USD {activity.costUSD}</span>
+                              <span className="block text-[#AAA]">{activity.category}</span>
+                              {activity.durationHours ? <span className="block text-[#999]">~{activity.durationHours}h</span> : null}
                             </div>
                           </div>
                         </button>
@@ -395,8 +398,8 @@ export function TourBuilder() {
                 </div>
                 <div className="rounded-3xl border border-[#DDD] bg-white p-5">
                   <p className="text-xs uppercase tracking-[0.24em] text-[#999]">{text.tours.hotelChoiceLabel}</p>
-                  <p className="mt-3 text-xl font-semibold text-[#2D2D2D]">{hotelStars}-star {selectedHotel.label}</p>
-                  <p className="mt-2 text-sm text-[#666]">{selectedHotel.nightly[0]}–{selectedHotel.nightly[1]} USD / night</p>
+                  <p className="mt-3 text-xl font-semibold text-[#2D2D2D]">{selectedHotel.name}</p>
+                  <p className="mt-2 text-sm text-[#666]">{selectedHotel.nightlyUSD[0]}-{selectedHotel.nightlyUSD[1]} USD / night</p>
                 </div>
               </div>
             </div>
@@ -413,24 +416,60 @@ export function TourBuilder() {
                   <p className="text-xs uppercase tracking-[0.3em] text-[#FF6B6B]">{text.tours.estimateSummaryTitle}</p>
                   <h2 className="mt-3 text-3xl font-semibold text-[#2D2D2D]">{text.tours.costBreakdownTitle}</h2>
                 </div>
-                <div className="rounded-3xl bg-[#FFD93D] px-4 py-3 text-sm font-semibold text-[#2D2D2D]">USD {totalCost.toLocaleString()}</div>
+                <div className="rounded-3xl bg-[#FFD93D] px-4 py-3 text-sm font-semibold text-[#2D2D2D]">
+                  USD {displayedCost.toLocaleString()}
+                </div>
+              </div>
+
+              <div className="mt-5 grid grid-cols-2 gap-2 rounded-3xl border border-[#DDD] bg-white p-2">
+                {(["total", "perPerson"] as const).map((view) => (
+                  <button
+                    key={view}
+                    type="button"
+                    onClick={() => setCostView(view)}
+                    className={`rounded-2xl px-4 py-2 text-sm font-semibold transition ${
+                      costView === view ? "bg-[#FF6B6B] text-white" : "text-[#666] hover:bg-[#FF6B6B]/10"
+                    }`}
+                  >
+                    {view === "total" ? "Total" : "Per person"}
+                  </button>
+                ))}
               </div>
 
               <div className="mt-8 space-y-4">
                 {[
-                  { label: text.tours.flightEstimateLabel, value: `USD ${flightBase.toLocaleString()}` },
-                  { label: text.tours.hotelCostLabel, value: `USD ${hotelCost.toLocaleString()}` },
-                  { label: text.tours.mealCostLabel, value: `USD ${mealCost.toLocaleString()}` },
-                  { label: text.tours.activitiesCostLabel, value: `USD ${activityCost.toLocaleString()}` },
+                  { label: `${text.tours.flightEstimateLabel} (${people} pax)`, value: flightCost },
+                  { label: text.tours.hotelCostLabel, value: hotelCost },
+                  { label: text.tours.mealCostLabel, value: mealCost },
+                  { label: text.tours.activitiesCostLabel, value: activityCost },
                 ].map((item) => (
-                  <div key={item.label} className="rounded-3xl border border-[#DDD] bg-white p-5">
-                    <div className="flex items-center justify-between gap-3 text-sm text-[#999]">
-                      <span>{item.label}</span>
-                      <span>{item.value}</span>
-                    </div>
-                  </div>
+                  <CostRow key={item.label} label={item.label} value={item.value} totalCost={totalCost} />
                 ))}
               </div>
+
+              {selectedActivityItems.length ? (
+                <div className="mt-8 rounded-3xl border border-[#DDD] bg-white p-5">
+                  <p className="text-sm uppercase tracking-[0.24em] text-[#999]">Selected experiences</p>
+                  <div className="mt-4 grid gap-3">
+                    {selectedActivityItems.map((activity) => (
+                      <div key={activity.id} className="flex items-start justify-between gap-3 rounded-2xl border border-[#DDD] p-3 text-sm">
+                        <div>
+                          <p className="font-semibold text-[#2D2D2D]">{activity.title}</p>
+                          <p className="mt-1 text-[#999]">USD {activity.costUSD}/person {activity.durationHours ? `· ~${activity.durationHours}h` : ""}</p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedActivities((current) => current.filter((item) => item !== activity.id))}
+                          className="rounded-full border border-[#DDD] p-1 text-[#999] transition hover:border-[#FF6B6B] hover:text-[#FF6B6B]"
+                          aria-label={`Remove ${activity.title}`}
+                        >
+                          <X className="h-4 w-4" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
 
               <div className="mt-8 rounded-3xl border border-[#DDD] bg-white p-5">
                 <div className="flex items-center gap-3 text-[#666]">
@@ -453,7 +492,7 @@ export function TourBuilder() {
                 </div>
 
                 <Link
-                  href="https://t.me/yourusername"
+                  href={`https://t.me/traveleratlas?text=${telegramMessage}`}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center justify-center gap-2 rounded-3xl bg-[#FFD93D] px-5 py-4 text-sm font-semibold text-[#2D2D2D] transition hover:bg-white"
@@ -465,8 +504,247 @@ export function TourBuilder() {
             </motion.div>
           </aside>
         </div>
+
+        <TourSummary
+          countryName={country.name}
+          days={days}
+          people={people}
+          totalCost={totalCost}
+          perPersonCost={perPersonCost}
+          flightCost={flightCost}
+          flightRange={flightRange}
+          selectedFlight={selectedFlight}
+          originLabel={origins.find((item) => item.id === origin)?.label ?? origin}
+          selectedHotel={selectedHotel}
+          hotelNightlyAverage={hotelNightlyAverage}
+          selectedActivityItems={selectedActivityItems}
+          telegramMessage={telegramMessage}
+        />
       </div>
     </main>
   );
 }
 
+function HotelPicker({
+  countryHotels,
+  selectedHotel,
+  selectedHotelId,
+  setSelectedHotelId,
+}: {
+  countryHotels: Hotel[];
+  selectedHotel: Hotel;
+  selectedHotelId: string;
+  setSelectedHotelId: (hotelId: string) => void;
+}) {
+  const groupedHotels = tierOrder.map((tier) => ({
+    tier,
+    hotels: countryHotels.filter((hotel) => hotel.tier === tier),
+  })).filter((group) => group.hotels.length);
+
+  if (!countryHotels.length) {
+    return (
+      <div className="rounded-3xl border border-[#DDD] bg-white p-5">
+        <p className="text-sm uppercase tracking-[0.24em] text-[#999]">Hotel database</p>
+        <p className="mt-3 text-lg font-semibold text-[#2D2D2D]">{selectedHotel.name}</p>
+        <p className="mt-2 text-sm text-[#666]">Hotel route not in database yet — using country estimate.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <label className="text-sm uppercase tracking-[0.28em] text-[#999]">Hotel selection</label>
+      <div className="mt-3 grid gap-4">
+        {groupedHotels.map((group) => (
+          <div key={group.tier} className="rounded-3xl border border-[#DDD] bg-white p-4">
+            <p className="text-xs uppercase tracking-[0.24em] text-[#FF6B6B]">{group.tier}</p>
+            <div className="mt-3 grid gap-3">
+              {group.hotels.map((hotel) => (
+                <button
+                  key={hotel.id}
+                  type="button"
+                  onClick={() => setSelectedHotelId(hotel.id)}
+                  className={`rounded-3xl border px-4 py-4 text-left transition ${
+                    selectedHotelId === hotel.id
+                      ? "border-[#FF6B6B] bg-[#FF6B6B]/15 text-[#2D2D2D]"
+                      : "border-[#DDD] bg-white text-[#666] hover:border-[#FF6B6B]/40"
+                  }`}
+                >
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                    <div>
+                      <p className="font-semibold text-[#2D2D2D]">{hotel.name}</p>
+                      <p className="mt-1 text-sm text-[#999]">{hotel.zone} · {"★".repeat(hotel.stars)}</p>
+                    </div>
+                    <p className="text-sm font-semibold text-[#2D2D2D]">USD {hotel.nightlyUSD[0]}-{hotel.nightlyUSD[1]}</p>
+                  </div>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {hotel.highlights.map((highlight) => (
+                      <span key={highlight} className="rounded-full bg-[#FFD93D]/20 px-3 py-1 text-xs text-[#2D2D2D]">
+                        {highlight}
+                      </span>
+                    ))}
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function FlightPicker({
+  origin,
+  selectedFlight,
+  fallbackFlightRange,
+}: {
+  origin: string;
+  selectedFlight: FlightRoute | undefined;
+  fallbackFlightRange: [number, number];
+}) {
+  return (
+    <div>
+      <label className="text-sm uppercase tracking-[0.28em] text-[#999]">Flight route</label>
+      <div className="mt-2 rounded-3xl border border-[#DDD] bg-white px-4 py-4 text-sm text-[#666]">
+        {selectedFlight ? (
+          <div className="grid gap-2">
+            <div className="flex items-center justify-between gap-3">
+              <span className="font-semibold text-[#2D2D2D]">{selectedFlight.airline}</span>
+              <span className="rounded-full bg-[#20C997]/15 px-3 py-1 text-xs font-semibold text-[#2D2D2D]">{selectedFlight.durationHours}h</span>
+            </div>
+            <p>USD {selectedFlight.priceUSD[0]}-{selectedFlight.priceUSD[1]} round trip / person</p>
+            {selectedFlight.note ? <p className="text-[#999]">{selectedFlight.note}</p> : null}
+          </div>
+        ) : (
+          <div className="grid gap-2">
+            <p className="font-semibold text-[#2D2D2D]">Route not in database — estimate used</p>
+            <p>Origin: {origin} · USD {fallbackFlightRange[0]}-{fallbackFlightRange[1]} round trip / person</p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function CostRow({ label, value, totalCost }: { label: string; value: number; totalCost: number }) {
+  const percentage = totalCost > 0 ? Math.max(4, Math.round((value / totalCost) * 100)) : 0;
+  return (
+    <div className="rounded-3xl border border-[#DDD] bg-white p-5">
+      <div className="flex items-center justify-between gap-3 text-sm text-[#999]">
+        <span>{label}</span>
+        <span>USD {value.toLocaleString()}</span>
+      </div>
+      <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#DDD]/40">
+        <div className="h-full rounded-full bg-[#FF6B6B]" style={{ width: `${percentage}%` }} />
+      </div>
+    </div>
+  );
+}
+
+function TourSummary({
+  countryName,
+  days,
+  people,
+  totalCost,
+  perPersonCost,
+  flightCost,
+  flightRange,
+  selectedFlight,
+  originLabel,
+  selectedHotel,
+  hotelNightlyAverage,
+  selectedActivityItems,
+  telegramMessage,
+}: {
+  countryName: string;
+  days: number;
+  people: number;
+  totalCost: number;
+  perPersonCost: number;
+  flightCost: number;
+  flightRange: [number, number];
+  selectedFlight: FlightRoute | undefined;
+  originLabel: string;
+  selectedHotel: Hotel;
+  hotelNightlyAverage: number;
+  selectedActivityItems: Activity[];
+  telegramMessage: string;
+}) {
+  return (
+    <section className="mt-10 rounded-4xl border border-[#DDD] bg-white p-8 shadow-2xl shadow-[#FF6B6B]/20 backdrop-blur">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <p className="text-xs uppercase tracking-[0.3em] text-[#FF6B6B]">Tour Summary</p>
+          <h2 className="mt-3 text-4xl font-semibold text-[#2D2D2D]">
+            {countryName} · {days} days · {people} people
+          </h2>
+        </div>
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <Link
+            href={`https://t.me/traveleratlas?text=${telegramMessage}`}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center justify-center gap-2 rounded-3xl bg-[#FFD93D] px-5 py-4 text-sm font-semibold text-[#2D2D2D] transition hover:bg-white"
+          >
+            Book this tour via Telegram
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="inline-flex items-center justify-center gap-2 rounded-3xl border border-[#DDD] bg-white px-5 py-4 text-sm font-semibold text-[#2D2D2D] transition hover:border-[#FF6B6B]"
+          >
+            <Printer className="h-4 w-4" />
+            Print / Save as PDF
+          </button>
+        </div>
+      </div>
+
+      <div className="mt-8 grid gap-4 md:grid-cols-4">
+        <SummaryStat label="Total cost" value={`USD ${totalCost.toLocaleString()}`} />
+        <SummaryStat label="Per person" value={`USD ${perPersonCost.toLocaleString()}`} />
+        <SummaryStat label="Flight" value={`USD ${flightCost.toLocaleString()}`} />
+        <SummaryStat label="Hotel per night" value={`USD ${hotelNightlyAverage.toLocaleString()}`} />
+      </div>
+
+      <div className="mt-8 grid gap-5 lg:grid-cols-3">
+        <div className="rounded-3xl border border-[#DDD] bg-white p-5">
+          <p className="text-xs uppercase tracking-[0.24em] text-[#999]">Flight details</p>
+          <h3 className="mt-3 text-xl font-semibold text-[#2D2D2D]">{selectedFlight?.airline ?? "Estimated route"}</h3>
+          <p className="mt-2 text-sm text-[#666]">{originLabel} to {countryName}</p>
+          <p className="mt-2 text-sm text-[#666]">USD {flightRange[0]}-{flightRange[1]} · {selectedFlight ? `${selectedFlight.durationHours}h` : "duration pending"}</p>
+          <p className="mt-3 inline-flex rounded-full bg-[#20C997]/15 px-3 py-1 text-xs text-[#2D2D2D]">{selectedFlight?.note ?? "Route not in database — estimate used"}</p>
+        </div>
+
+        <div className="rounded-3xl border border-[#DDD] bg-white p-5">
+          <p className="text-xs uppercase tracking-[0.24em] text-[#999]">Hotel</p>
+          <h3 className="mt-3 text-xl font-semibold text-[#2D2D2D]">{selectedHotel.name}</h3>
+          <p className="mt-2 text-sm text-[#666]">{selectedHotel.zone} · {"★".repeat(selectedHotel.stars)}</p>
+          <p className="mt-2 text-sm text-[#666]">{selectedHotel.tier} · USD {selectedHotel.nightlyUSD[0]}-{selectedHotel.nightlyUSD[1]} / night</p>
+        </div>
+
+        <div className="rounded-3xl border border-[#DDD] bg-white p-5">
+          <p className="text-xs uppercase tracking-[0.24em] text-[#999]">Activities</p>
+          <div className="mt-3 grid gap-2">
+            {selectedActivityItems.length ? selectedActivityItems.map((activity) => (
+              <div key={activity.id} className="rounded-2xl border border-[#DDD] p-3 text-sm">
+                <p className="font-semibold text-[#2D2D2D]">{activity.title}</p>
+                <p className="mt-1 text-[#666]">USD {activity.costUSD}/person {activity.durationHours ? `· ~${activity.durationHours}h` : ""}</p>
+              </div>
+            )) : <p className="text-sm text-[#666]">No activities selected yet.</p>}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function SummaryStat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-3xl border border-[#DDD] bg-white p-5">
+      <p className="text-xs uppercase tracking-[0.2em] text-[#999]">{label}</p>
+      <p className="mt-2 text-2xl font-semibold text-[#2D2D2D]">{value}</p>
+    </div>
+  );
+}

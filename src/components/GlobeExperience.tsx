@@ -187,7 +187,7 @@ export function GlobeExperience({ countries }: { countries: Country[] }) {
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0,rgba(0,0,0,0.08)_34%,rgba(0,0,0,0.72)_88%)]" />
 
       <header className="pointer-events-none absolute left-0 right-0 top-0 z-20 px-5 py-5 sm:px-8">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
+        <div className="mx-auto flex max-w-7xl items-center gap-3 justify-start">
           <Link
             href="/"
             className="pointer-events-auto inline-flex items-center gap-2 rounded-full border-2 border-[#FF6B6B] bg-white/80 px-4 py-2 text-sm text-[#2D2D2D] backdrop-blur transition hover:border-[#20C997] hover:text-[#20C997]"
@@ -195,41 +195,42 @@ export function GlobeExperience({ countries }: { countries: Country[] }) {
             <ArrowLeft className="h-4 w-4" />
             {text.common.backToGlobe}
           </Link>
-          <div className="rounded-lg px-5 py-3 text-center border-2 border-[#20C997] bg-[#20C997]/30">
-            <p className="text-xs uppercase tracking-[0.22em] text-[#FF6B6B]">{text.explore.hoverTarget}</p>
-            <h1 className="mt-1 truncate text-xl font-semibold text-[#2D2D2D] sm:text-3xl">{selectedName}</h1>
+          <div className="pointer-events-auto rounded-full border border-[#A8E6CF] bg-white/80 px-3 py-2 text-xs font-semibold uppercase tracking-[0.24em] text-[#2D2D2D] shadow-sm backdrop-blur">
+            {selectedName}
           </div>
         </div>
       </header>
 
-      <div className="pointer-events-none absolute inset-x-0 top-24 z-20 px-5 sm:px-8">
-        <div className="pointer-events-auto mx-auto max-w-3xl rounded-3xl border-2 border-[#FFD93D] bg-[#FFFBF5]/95 p-4 shadow-2xl backdrop-blur">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="pointer-events-none absolute left-5 bottom-5 z-30">
+        <div className="pointer-events-auto w-screen max-w-[16rem] rounded-3xl border-2 border-[#FFD93D] bg-[#FFFBF5]/95 p-3 shadow-2xl backdrop-blur">
+          <div className="flex items-start justify-between gap-2">
             <div>
-                <p className="text-xs uppercase tracking-[0.24em] text-[#FF6B6B]">{text.explore.smartSearch}</p>
-                <h2 className="mt-2 text-lg font-semibold text-[#2D2D2D]">{text.explore.searchSubtitle}</h2>
-              </div>
-              <div className="rounded-full bg-[#FFD93D]/20 px-4 py-2 text-sm text-[#2D2D2D]">{text.explore.realTimeNavigation}</div>
+              <p className="text-[9px] uppercase tracking-[0.24em] text-[#FF6B6B]">{text.explore.smartSearch}</p>
+              <h2 className="mt-1 text-xs font-semibold text-[#2D2D2D]">{text.explore.searchSubtitle}</h2>
             </div>
+            <span className="rounded-full bg-[#FFD93D]/20 px-2 py-1 text-[9px] font-semibold uppercase tracking-[0.22em] text-[#2D2D2D]">
+              {text.explore.realTimeNavigation}
+            </span>
+          </div>
 
-            <div className="mt-4">
-              <input
-                value={searchQuery}
-                onChange={(event) => setSearchQuery(event.target.value)}
-                onKeyDown={handleSearchKeyDown}
-                placeholder={text.explore.placeholder}
-                className="w-full rounded-3xl border-2 border-[#A8E6CF] bg-[#FFFBF5] px-4 py-4 text-sm text-[#2D2D2D] outline-none transition focus:border-[#FF6B6B] focus:ring-2 focus:ring-[#FF6B6B]/30"
-              />
-            </div>
+          <div className="mt-2">
+            <input
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              onKeyDown={handleSearchKeyDown}
+              placeholder={text.explore.placeholder}
+              className="w-full rounded-full border-2 border-[#A8E6CF] bg-[#FFFBF5] px-3 py-2 text-xs text-[#2D2D2D] outline-none transition focus:border-[#FF6B6B] focus:ring-2 focus:ring-[#FF6B6B]/30"
+            />
+          </div>
 
           {searchResults.length ? (
-            <div className="mt-3 grid gap-2">
+            <div className="mt-3 max-h-64 space-y-2 overflow-y-auto">
               {searchResults.map((item, index) => (
                 <button
                   key={`${item.type}-${item.label}-${index}`}
                   type="button"
                   onClick={() => handleSearchSelect(item)}
-                  className={`rounded-3xl border-2 px-4 py-3 text-left transition ${
+                  className={`w-full rounded-3xl border-2 px-4 py-3 text-left text-sm transition ${
                     index === activeSuggestion
                       ? 'border-[#FF6B6B] bg-[#FF6B6B]/20 text-[#2D2D2D]'
                       : 'border-[#DDD] bg-[#FFFBF5] text-[#666] hover:border-[#20C997]'
@@ -237,9 +238,9 @@ export function GlobeExperience({ countries }: { countries: Country[] }) {
                 >
                   <div className="flex items-center justify-between gap-3">
                     <span className="font-semibold">{item.label}</span>
-                    <span className="text-xs uppercase tracking-[0.24em] text-[#999]">{item.type}</span>
+                    <span className="text-[10px] uppercase tracking-[0.24em] text-[#999]">{item.type}</span>
                   </div>
-                  <p className="mt-2 text-sm text-[#999]">{item.sublabel}</p>
+                  <p className="mt-2 text-xs text-[#999]">{item.sublabel}</p>
                 </button>
               ))}
             </div>
@@ -321,7 +322,7 @@ export function GlobeExperience({ countries }: { countries: Country[] }) {
             initial={{ opacity: 0, x: 80 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: 80 }}
-            className="absolute right-5 top-24 z-20 hidden h-[calc(100vh-6rem)] w-[23.75rem] flex-col overflow-hidden rounded-4xl border-2 border-[#FF6B6B] bg-[#FFFBF5] p-5 shadow-2xl md:flex"
+            className="absolute right-5 top-24 z-20 hidden h-[calc(100vh-6rem)] w-95 flex-col overflow-hidden rounded-4xl border-2 border-[#FF6B6B] bg-[#FFFBF5] p-5 shadow-2xl md:flex"
           >
             <div className="flex items-center justify-between gap-3 border-b-2 border-[#FFD93D] pb-4">
               <div>
@@ -415,7 +416,7 @@ export function GlobeExperience({ countries }: { countries: Country[] }) {
                   {text.explore.countryDetailsButton}
                 </Link>
                 <a
-                  href="https://t.me/yourusername"
+                  href="https://t.me/traveleratlas"
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center justify-center rounded-3xl border-2 border-[#20C997] bg-white px-4 py-3 text-sm font-semibold text-[#2D2D2D] transition hover:border-[#FF6B6B] hover:bg-[#FFD93D]/30"

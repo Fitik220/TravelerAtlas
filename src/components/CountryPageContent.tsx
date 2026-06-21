@@ -228,7 +228,7 @@ export function CountryPageContent({ country, guide }: CountryPageContentProps) 
                 <h2 className="mt-4 font-serif text-3xl leading-tight sm:text-4xl text-[#2D2D2D]">{text.countryPage.wantHelp.replace("{country}", localizedCountry.name)}</h2>
                 <p className="mt-4 max-w-2xl font-sans leading-7 text-[#666]">{text.countryPage.footer}</p>
                 <a
-                  href="https://t.me/yourusername"
+                  href="https://t.me/traveleratlas"
                   target="_blank"
                   rel="noreferrer"
                   className="mt-7 inline-flex items-center justify-center bg-[#FF6B6B] px-6 py-4 font-sans font-semibold text-white transition hover:bg-[#FF8787] rounded-full"

@@ -357,7 +357,7 @@ export function TravelAssistant() {
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                   <a
-                    href="https://t.me/yourusername"
+                    href="https://t.me/traveleratlas"
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex items-center justify-center rounded-3xl bg-white px-5 py-4 text-sm font-semibold text-[#2D2D2D] transition hover:bg-slate-200"

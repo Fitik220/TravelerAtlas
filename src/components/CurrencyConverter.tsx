@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { RefreshCw } from "lucide-react";
-import { WORLD_CURRENCIES, POPULAR_CURRENCIES, CURRENCY_SYMBOLS } from "@/data/currencies";
+import { WORLD_CURRENCIES, POPULAR_CURRENCIES } from "@/data/currencies";
 
 type CurrencyCode = string;
 
@@ -113,14 +113,12 @@ export function CurrencyConverter() {
             value={from}
             onChange={setFrom}
             currencies={displayCurrencies}
-            allCount={availableCurrencies.length}
           />
           <CurrencySelect
             label="To"
             value={to}
             onChange={setTo}
             currencies={displayCurrencies}
-            allCount={availableCurrencies.length}
           />
         </div>
         <div className="rounded-3xl border border-[#FFD93D] bg-[#FFD93D]/15 p-5">
@@ -159,26 +157,12 @@ function CurrencySelect({
   value,
   onChange,
   currencies,
-  allCount,
 }: {
   label: string;
   value: CurrencyCode;
   onChange: (value: CurrencyCode) => void;
   currencies: string[];
-  allCount: number;
 }) {
-  const [search, setSearch] = useState("");
-
-  const filteredCurrencies = useMemo(() => {
-    if (!search) return currencies;
-    const query = search.toLowerCase();
-    return currencies.filter(
-      (currency) =>
-        currency.toLowerCase().includes(query) ||
-        WORLD_CURRENCIES[currency]?.toLowerCase().includes(query)
-    );
-  }, [search, currencies]);
-
   return (
     <label className="grid gap-2 text-sm text-[#666]">
       {label}
@@ -187,7 +171,6 @@ function CurrencySelect({
           value={value}
           onChange={(event) => {
             onChange(event.target.value as CurrencyCode);
-            setSearch("");
           }}
           className="rounded-3xl border border-[#DDD] bg-white px-4 py-4 font-semibold text-[#2D2D2D] outline-none focus:border-[#FF6B6B] w-full"
         >

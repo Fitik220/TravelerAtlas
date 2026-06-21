@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
 import { CalendarDays, Filter, Star } from "lucide-react";
 import { resorts } from "@/data/resorts";
 import { moods, type Mood } from "@/lib/travelInsights";

@@ -1,0 +1,73 @@
+export type Hotel = {
+  id: string;
+  countrySlug: string;
+  name: string;
+  stars: 3 | 4 | 5;
+  tier: "budget" | "comfort" | "luxury" | "ultra";
+  nightlyUSD: [number, number];
+  highlights: string[];
+  zone: string;
+};
+
+export const hotels: Hotel[] = [
+  { id: "ph-tokyo", countrySlug: "japan", name: "Park Hyatt Tokyo", stars: 5, tier: "ultra", nightlyUSD: [550, 950], highlights: ["Iconic Lost in Translation hotel", "52nd-floor pool", "Shinjuku skyline views"], zone: "Shinjuku, Tokyo" },
+  { id: "andaz-tokyo", countrySlug: "japan", name: "Andaz Tokyo Toranomon Hills", stars: 5, tier: "luxury", nightlyUSD: [380, 620], highlights: ["Rooftop bar with bay views", "Contemporary Japanese design", "Central Toranomon location"], zone: "Toranomon, Tokyo" },
+  { id: "strings-tokyo", countrySlug: "japan", name: "Strings by InterContinental Tokyo", stars: 4, tier: "comfort", nightlyUSD: [180, 290], highlights: ["Shinagawa business hub", "Great transport links", "City views"], zone: "Shinagawa, Tokyo" },
+  { id: "richmond-kyoto", countrySlug: "japan", name: "Richmond Hotel Kyoto Ekimae", stars: 3, tier: "budget", nightlyUSD: [80, 130], highlights: ["Steps from Kyoto Station", "Clean modern rooms", "Good value"], zone: "Kyoto Station" },
+  { id: "ciragan-istanbul", countrySlug: "turkey", name: "Ciragan Palace Kempinski Istanbul", stars: 5, tier: "ultra", nightlyUSD: [520, 980], highlights: ["Ottoman palace setting", "Bosphorus waterfront", "Grand pool terrace"], zone: "Besiktas, Istanbul" },
+  { id: "soho-house-istanbul", countrySlug: "turkey", name: "Soho House Istanbul", stars: 5, tier: "luxury", nightlyUSD: [260, 470], highlights: ["Historic palazzo", "Members-club energy", "Beyoglu nightlife access"], zone: "Beyoglu, Istanbul" },
+  { id: "armada-istanbul", countrySlug: "turkey", name: "Armada Istanbul Old City Hotel", stars: 4, tier: "comfort", nightlyUSD: [120, 210], highlights: ["Sultanahmet rooftop", "Old City walks", "Sea of Marmara views"], zone: "Sultanahmet, Istanbul" },
+  { id: "ibis-istanbul", countrySlug: "turkey", name: "ibis Istanbul Zeytinburnu", stars: 3, tier: "budget", nightlyUSD: [55, 95], highlights: ["Reliable budget brand", "Sea-facing rooms", "Easy airport road"], zone: "Zeytinburnu, Istanbul" },
+  { id: "ritz-paris", countrySlug: "france", name: "Ritz Paris", stars: 5, tier: "ultra", nightlyUSD: [1450, 2400], highlights: ["Place Vendome legend", "Bar Hemingway", "Grand palace service"], zone: "Place Vendome, Paris" },
+  { id: "le-bristol", countrySlug: "france", name: "Le Bristol Paris", stars: 5, tier: "luxury", nightlyUSD: [980, 1600], highlights: ["Palace hotel service", "Michelin dining", "Faubourg Saint-Honore"], zone: "8th arrondissement, Paris" },
+  { id: "citadines-marais", countrySlug: "france", name: "Citadines Bastille Marais Paris", stars: 4, tier: "comfort", nightlyUSD: [190, 310], highlights: ["Apartment-style rooms", "Marais access", "Good metro links"], zone: "Bastille, Paris" },
+  { id: "motel-one-paris", countrySlug: "france", name: "Motel One Paris-Porte Doree", stars: 3, tier: "budget", nightlyUSD: [95, 160], highlights: ["Clean design rooms", "Budget-friendly", "Metro nearby"], zone: "Porte Doree, Paris" },
+  { id: "hassler-rome", countrySlug: "italy", name: "Hotel Hassler Roma", stars: 5, tier: "ultra", nightlyUSD: [900, 1600], highlights: ["Spanish Steps icon", "Michelin rooftop dining", "Classic Roman luxury"], zone: "Spanish Steps, Rome" },
+  { id: "bulgari-rome", countrySlug: "italy", name: "Bulgari Hotel Roma", stars: 5, tier: "luxury", nightlyUSD: [820, 1350], highlights: ["Italian design luxury", "Spa and rooftop", "Near Mausoleum of Augustus"], zone: "Campo Marzio, Rome" },
+  { id: "artemide-rome", countrySlug: "italy", name: "Hotel Artemide", stars: 4, tier: "comfort", nightlyUSD: [180, 320], highlights: ["Via Nazionale location", "Rooftop restaurant", "Strong value"], zone: "Repubblica, Rome" },
+  { id: "mama-rome", countrySlug: "italy", name: "Mama Shelter Roma", stars: 3, tier: "budget", nightlyUSD: [95, 165], highlights: ["Playful design", "Near Vatican metro", "Good casual dining"], zone: "Prati, Rome" },
+  { id: "mandarin-barcelona", countrySlug: "spain", name: "Mandarin Oriental Barcelona", stars: 5, tier: "ultra", nightlyUSD: [720, 1250], highlights: ["Passeig de Gracia address", "Rooftop pool", "Designer suites"], zone: "Eixample, Barcelona" },
+  { id: "edition-barcelona", countrySlug: "spain", name: "The Barcelona EDITION", stars: 5, tier: "luxury", nightlyUSD: [390, 720], highlights: ["Stylish rooftop", "Near Gothic Quarter", "Nightlife energy"], zone: "El Born, Barcelona" },
+  { id: "h10-madison", countrySlug: "spain", name: "H10 Madison Barcelona", stars: 4, tier: "comfort", nightlyUSD: [170, 280], highlights: ["Cathedral views", "Rooftop plunge pool", "Central walks"], zone: "Gothic Quarter, Barcelona" },
+  { id: "praktik-vinoteca", countrySlug: "spain", name: "Praktik Vinoteca", stars: 3, tier: "budget", nightlyUSD: [85, 145], highlights: ["Wine-themed boutique", "Eixample location", "Strong value"], zone: "Eixample, Barcelona" },
+  { id: "mandarin-bangkok", countrySlug: "thailand", name: "Mandarin Oriental Bangkok", stars: 5, tier: "ultra", nightlyUSD: [520, 900], highlights: ["Chao Phraya legend", "World-class service", "Historic Authors' Wing"], zone: "Riverside, Bangkok" },
+  { id: "siam-bangkok", countrySlug: "thailand", name: "The Siam Hotel Bangkok", stars: 5, tier: "luxury", nightlyUSD: [430, 760], highlights: ["Private pool villas", "Art deco river retreat", "Butler service"], zone: "Dusit, Bangkok" },
+  { id: "sala-rattanakosin", countrySlug: "thailand", name: "sala rattanakosin Bangkok", stars: 4, tier: "comfort", nightlyUSD: [130, 230], highlights: ["Wat Arun views", "Rooftop dining", "Old Town walks"], zone: "Rattanakosin, Bangkok" },
+  { id: "ibis-siam", countrySlug: "thailand", name: "ibis Bangkok Siam", stars: 3, tier: "budget", nightlyUSD: [45, 80], highlights: ["BTS National Stadium", "Mall access", "Reliable budget stay"], zone: "Siam, Bangkok" },
+  { id: "mandapa-bali", countrySlug: "indonesia", name: "Mandapa, a Ritz-Carlton Reserve", stars: 5, tier: "ultra", nightlyUSD: [760, 1400], highlights: ["Ayung River villas", "Rice-field setting", "Reserve-level service"], zone: "Ubud, Bali" },
+  { id: "alila-uluwatu", countrySlug: "indonesia", name: "Alila Villas Uluwatu", stars: 5, tier: "luxury", nightlyUSD: [620, 1050], highlights: ["Clifftop pool villas", "Indian Ocean views", "Minimalist Balinese design"], zone: "Uluwatu, Bali" },
+  { id: "artotel-sanur", countrySlug: "indonesia", name: "ARTOTEL Sanur Bali", stars: 4, tier: "comfort", nightlyUSD: [75, 140], highlights: ["Creative design hotel", "Near Sanur beach", "Rooftop pool"], zone: "Sanur, Bali" },
+  { id: "swiss-belexpress-kuta", countrySlug: "indonesia", name: "Swiss-Belexpress Kuta Legian", stars: 3, tier: "budget", nightlyUSD: [28, 55], highlights: ["Budget beach base", "Pool and simple rooms", "Kuta nightlife nearby"], zone: "Kuta, Bali" },
+  { id: "burj-al-arab", countrySlug: "united-arab-emirates", name: "Burj Al Arab Jumeirah", stars: 5, tier: "ultra", nightlyUSD: [1300, 2600], highlights: ["Sail-shaped Dubai icon", "Duplex suites", "Private beach access"], zone: "Jumeirah, Dubai" },
+  { id: "atlantis-royal", countrySlug: "united-arab-emirates", name: "Atlantis The Royal", stars: 5, tier: "luxury", nightlyUSD: [650, 1250], highlights: ["Sky pools", "Celebrity restaurants", "Palm Jumeirah resort"], zone: "Palm Jumeirah, Dubai" },
+  { id: "rove-downtown", countrySlug: "united-arab-emirates", name: "Rove Downtown Dubai", stars: 3, tier: "comfort", nightlyUSD: [95, 170], highlights: ["Burj Khalifa area", "Modern practical rooms", "Great value location"], zone: "Downtown Dubai" },
+  { id: "premier-inn-dip", countrySlug: "united-arab-emirates", name: "Premier Inn Dubai International Airport", stars: 3, tier: "budget", nightlyUSD: [55, 95], highlights: ["Airport shuttle", "Reliable budget stay", "Pool and restaurant"], zone: "Dubai International Airport" },
+  { id: "soneva-jani", countrySlug: "maldives", name: "Soneva Jani", stars: 5, tier: "ultra", nightlyUSD: [2200, 4200], highlights: ["Overwater villas with slides", "No News No Shoes concept", "Stargazing observatory"], zone: "Noonu Atoll" },
+  { id: "baros-maldives", countrySlug: "maldives", name: "Baros Maldives", stars: 5, tier: "luxury", nightlyUSD: [720, 1300], highlights: ["Romantic house reef", "Speedboat from Male", "Elegant villas"], zone: "North Male Atoll" },
+  { id: "kurumba", countrySlug: "maldives", name: "Kurumba Maldives", stars: 4, tier: "comfort", nightlyUSD: [280, 520], highlights: ["Classic Maldives resort", "Short airport transfer", "Family-friendly dining"], zone: "North Male Atoll" },
+  { id: "samann-grand", countrySlug: "maldives", name: "Samann Grand", stars: 3, tier: "budget", nightlyUSD: [95, 170], highlights: ["Male city base", "Airport convenience", "Rooftop views"], zone: "Male" },
+  { id: "grace-santorini", countrySlug: "greece", name: "Grace Hotel Santorini", stars: 5, tier: "ultra", nightlyUSD: [900, 1800], highlights: ["Caldera infinity pool", "Imerovigli sunsets", "Boutique Cycladic luxury"], zone: "Imerovigli, Santorini" },
+  { id: "king-george-athens", countrySlug: "greece", name: "King George Athens", stars: 5, tier: "luxury", nightlyUSD: [360, 680], highlights: ["Syntagma Square address", "Acropolis views", "Historic grandeur"], zone: "Syntagma, Athens" },
+  { id: "athens-was", countrySlug: "greece", name: "AthensWas Design Hotel", stars: 4, tier: "comfort", nightlyUSD: [180, 320], highlights: ["Near Acropolis Museum", "Design-forward rooms", "Rooftop dining"], zone: "Plaka, Athens" },
+  { id: "central-athens", countrySlug: "greece", name: "Central Athens Hotel", stars: 3, tier: "budget", nightlyUSD: [85, 150], highlights: ["Plaka location", "Acropolis rooftop views", "Good value"], zone: "Plaka, Athens" },
+  { id: "six-senses-douro", countrySlug: "portugal", name: "Six Senses Douro Valley", stars: 5, tier: "ultra", nightlyUSD: [650, 1200], highlights: ["Wine country manor", "River valley spa", "Vineyard experiences"], zone: "Douro Valley" },
+  { id: "verride-palacio", countrySlug: "portugal", name: "Verride Palacio Santa Catarina", stars: 5, tier: "luxury", nightlyUSD: [420, 760], highlights: ["Lisbon palace hotel", "Rooftop Tagus views", "Elegant suites"], zone: "Chiado, Lisbon" },
+  { id: "memmo-alfama", countrySlug: "portugal", name: "Memmo Alfama", stars: 4, tier: "comfort", nightlyUSD: [180, 320], highlights: ["Alfama boutique stay", "River-view terrace", "Historic lanes"], zone: "Alfama, Lisbon" },
+  { id: "my-story-tejo", countrySlug: "portugal", name: "My Story Hotel Tejo", stars: 3, tier: "budget", nightlyUSD: [85, 145], highlights: ["Baixa location", "Charming restored building", "Walkable sights"], zone: "Baixa, Lisbon" },
+  { id: "la-mamounia", countrySlug: "morocco", name: "La Mamounia", stars: 5, tier: "ultra", nightlyUSD: [650, 1200], highlights: ["Marrakech palace icon", "Legendary gardens", "Grand Moroccan interiors"], zone: "Medina, Marrakech" },
+  { id: "royal-mansour", countrySlug: "morocco", name: "Royal Mansour Marrakech", stars: 5, tier: "luxury", nightlyUSD: [1100, 2200], highlights: ["Private riads", "Exceptional spa", "Royal craftsmanship"], zone: "Medina, Marrakech" },
+  { id: "2ciels-marrakech", countrySlug: "morocco", name: "2Ciels Boutique Hotel", stars: 4, tier: "comfort", nightlyUSD: [110, 210], highlights: ["Gueliz boutique base", "Rooftop pool", "Modern Moroccan style"], zone: "Gueliz, Marrakech" },
+  { id: "riad-dar-one", countrySlug: "morocco", name: "Riad Dar One", stars: 3, tier: "budget", nightlyUSD: [65, 120], highlights: ["Intimate riad", "Medina atmosphere", "Personal service"], zone: "Mellah, Marrakech" },
+  { id: "capella-hanoi", countrySlug: "vietnam", name: "Capella Hanoi", stars: 5, tier: "ultra", nightlyUSD: [520, 900], highlights: ["Opera-inspired design", "Old Quarter edge", "Dramatic suites"], zone: "Hoan Kiem, Hanoi" },
+  { id: "park-hyatt-saigon", countrySlug: "vietnam", name: "Park Hyatt Saigon", stars: 5, tier: "luxury", nightlyUSD: [280, 520], highlights: ["Colonial-style luxury", "Opera House location", "Elegant pool courtyard"], zone: "District 1, Ho Chi Minh City" },
+  { id: "liberty-central-saigon", countrySlug: "vietnam", name: "Liberty Central Saigon Citypoint", stars: 4, tier: "comfort", nightlyUSD: [85, 155], highlights: ["Rooftop pool", "Ben Thanh access", "Modern rooms"], zone: "District 1, Ho Chi Minh City" },
+  { id: "hanoi-pearl", countrySlug: "vietnam", name: "Hanoi Pearl Hotel", stars: 3, tier: "budget", nightlyUSD: [45, 85], highlights: ["Old Quarter value", "Hoan Kiem walks", "Comfortable rooms"], zone: "Old Quarter, Hanoi" },
+  { id: "josun-palace-seoul", countrySlug: "south-korea", name: "Josun Palace Seoul Gangnam", stars: 5, tier: "ultra", nightlyUSD: [420, 780], highlights: ["Luxury Collection tower", "Gangnam skyline", "Indoor pool views"], zone: "Gangnam, Seoul" },
+  { id: "signiel-seoul", countrySlug: "south-korea", name: "SIGNIEL Seoul", stars: 5, tier: "luxury", nightlyUSD: [380, 700], highlights: ["Lotte World Tower", "Sky-high rooms", "Fine dining"], zone: "Jamsil, Seoul" },
+  { id: "ryse-seoul", countrySlug: "south-korea", name: "RYSE, Autograph Collection", stars: 4, tier: "comfort", nightlyUSD: [160, 280], highlights: ["Hongdae design hotel", "Creative neighborhood", "Rooftop bar"], zone: "Hongdae, Seoul" },
+  { id: "nine-tree-myeongdong", countrySlug: "south-korea", name: "Nine Tree Hotel Myeongdong", stars: 3, tier: "budget", nightlyUSD: [75, 130], highlights: ["Shopping district base", "Airport bus nearby", "Good value"], zone: "Myeongdong, Seoul" },
+  { id: "rosewood-mayakoba", countrySlug: "mexico", name: "Rosewood Mayakoba", stars: 5, tier: "ultra", nightlyUSD: [950, 1800], highlights: ["Lagoon suites", "Riviera Maya beach", "Ultra-luxury service"], zone: "Mayakoba, Riviera Maya" },
+  { id: "st-regis-mexico-city", countrySlug: "mexico", name: "The St. Regis Mexico City", stars: 5, tier: "luxury", nightlyUSD: [380, 680], highlights: ["Paseo de la Reforma", "Butler service", "City skyline views"], zone: "Reforma, Mexico City" },
+  { id: "brick-hotel", countrySlug: "mexico", name: "Brick Hotel Mexico City", stars: 4, tier: "comfort", nightlyUSD: [190, 330], highlights: ["Roma Norte boutique", "Design-led rooms", "Restaurant scene"], zone: "Roma Norte, Mexico City" },
+  { id: "kali-centro", countrySlug: "mexico", name: "Kali Centro Mexico City", stars: 3, tier: "budget", nightlyUSD: [55, 95], highlights: ["Central budget base", "Simple clean rooms", "Metro access"], zone: "Centro, Mexico City" },
+];
